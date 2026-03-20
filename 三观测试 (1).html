@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三观测试 · 了解你的价值体系</title>
+<style>
+  :root {
+    --ink: #1a1208;
+    --paper: #faf7f2;
+    --gold: #c8922a;
+    --gold-light: #e8b84b;
+    --red: #b83232;
+    --muted: #7a6e5f;
+    --border: #e0d8cc;
+    --card: #ffffff;
+    --shadow: 0 2px 24px rgba(26,18,8,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: "PingFang SC", "Noto Serif SC", "Source Han Serif SC", "宋体", serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Decorative background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 10% 20%, rgba(200,146,42,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(184,50,50,0.05) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* === COVER PAGE === */
+  #cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 20px;
+  }
+
+  .cover-ornament {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 32px;
+    opacity: 0.85;
+  }
+
+  .cover-title {
+    font-size: clamp(2.4rem, 8vw, 4rem);
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--ink);
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+
+  .cover-subtitle {
+    font-size: 1.05rem;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    margin-bottom: 48px;
+    font-weight: 400;
+  }
+
+  .cover-divider {
+    width: 120px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 0 auto 40px;
+  }
+
+  .cover-desc {
+    font-size: 0.95rem;
+    line-height: 2;
+    color: var(--muted);
+    max-width: 480px;
+    margin-bottom: 52px;
+    letter-spacing: 0.04em;
+  }
+
+  .cover-meta {
+    display: flex;
+    gap: 36px;
+    justify-content: center;
+    margin-bottom: 48px;
+  }
+
+  .cover-meta-item {
+    text-align: center;
+  }
+
+  .cover-meta-num {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--gold);
+    display: block;
+    line-height: 1;
+  }
+
+  .cover-meta-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-top: 4px;
+    display: block;
+  }
+
+  .btn-start {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 16px 56px;
+    font-size: 1.05rem;
+    letter-spacing: 0.2em;
+    font-family: inherit;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+
+  .btn-start::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: translateX(-100%);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .btn-start:hover::before { transform: translateX(0); }
+  .btn-start span { position: relative; z-index: 1; }
+
+  /* === QUIZ PAGE === */
+  #quiz { display: none; padding-top: 40px; }
+
+  .progress-bar-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(250,247,242,0.92);
+    backdrop-filter: blur(8px);
+    padding: 14px 0 12px;
+    margin-bottom: 36px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .progress-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .progress-count {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--gold);
+  }
+
+  .progress-track {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+  }
+
+  /* Question card */
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 36px 32px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    display: none;
+    animation: fadeSlide 0.4s ease;
+  }
+
+  .q-card.active { display: block; }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-number {
+    font-size: 0.72rem;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .q-number::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .q-text {
+    font-size: 1.1rem;
+    line-height: 1.85;
+    color: var(--ink);
+    margin-bottom: 28px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 1.5px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--paper);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--gold);
+    transform: scaleY(0);
+    transition: transform 0.25s;
+    transform-origin: bottom;
+  }
+
+  .option:hover {
+    border-color: var(--gold);
+    background: #fffbf5;
+  }
+
+  .option:hover::before { transform: scaleY(1); }
+
+  .option.selected {
+    border-color: var(--gold);
+    background: #fffaf0;
+  }
+
+  .option.selected::before { transform: scaleY(1); }
+
+  .option-letter {
+    width: 26px;
+    height: 26px;
+    border: 1.5px solid currentColor;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    color: var(--muted);
+    transition: all 0.2s;
+    margin-top: 1px;
+  }
+
+  .option.selected .option-letter,
+  .option:hover .option-letter {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: white;
+  }
+
+  .option-text {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--ink);
+    letter-spacing: 0.03em;
+  }
+
+  /* Navigation */
+  .nav-btns {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 32px;
+    gap: 12px;
+  }
+
+  .btn-nav {
+    padding: 13px 32px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    border: 1.5px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    transition: all 0.25s;
+    flex: 1;
+  }
+
+  .btn-nav:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .btn-nav.primary {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .btn-nav.primary:hover {
+    background: var(--gold);
+    border-color: var(--gold);
+  }
+
+  .btn-nav:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .btn-nav:disabled:hover {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .btn-nav.primary:disabled:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  /* === RESULT PAGE === */
+  #result { display: none; padding-top: 40px; }
+
+  .result-header {
+    text-align: center;
+    padding: 48px 0 40px;
+  }
+
+  .result-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    padding: 4px 14px;
+    margin-bottom: 20px;
+  }
+
+  .result-title {
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .result-type-label {
+    font-size: 0.9rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 36px;
+  }
+
+  .result-summary {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 28px 32px;
+    margin-bottom: 40px;
+    font-size: 0.95rem;
+    line-height: 1.9;
+    letter-spacing: 0.04em;
+    position: relative;
+  }
+
+  .result-summary::before {
+    content: '❝';
+    position: absolute;
+    top: 16px;
+    left: 20px;
+    font-size: 1.8rem;
+    color: var(--gold);
+    opacity: 0.6;
+    line-height: 1;
+  }
+
+  /* Radar Chart */
+  .radar-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 32px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow);
+  }
+
+  .radar-title {
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  canvas#radar {
+    display: block;
+    margin: 0 auto;
+    max-width: 320px;
+  }
+
+  /* Dimension bars */
+  .dims-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 36px;
+  }
+
+  .dim-row {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 20px 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .dim-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .dim-name {
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+
+  .dim-poles {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.06em;
+  }
+
+  .dim-track {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .dim-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #c8922a, #e8b84b);
+    border-radius: 3px;
+    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+  }
+
+  .dim-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-top: 8px;
+    letter-spacing: 0.03em;
+  }
+
+  .dim-score-label {
+    font-size: 0.75rem;
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* Share section */
+  .share-section {
+    text-align: center;
+    padding: 40px 0 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .share-title {
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .btn-retry {
+    background: transparent;
+    border: 1.5px solid var(--ink);
+    padding: 13px 40px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    color: var(--ink);
+    transition: all 0.25s;
+  }
+
+  .btn-retry:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  /* Mobile */
+  @media (max-width: 540px) {
+    .q-card { padding: 24px 18px; }
+    .result-summary { padding: 24px 20px; }
+    .cover-meta { gap: 24px; }
+    .nav-btns { gap: 8px; }
+    .btn-nav { padding: 13px 16px; font-size: 0.82rem; }
+  }
+
+  /* Unanswered warning */
+  .warn-msg {
+    color: var(--red);
+    font-size: 0.82rem;
+    text-align: center;
+    margin-top: 10px;
+    display: none;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div id="cover">
+  <div class="container">
+    <svg class="cover-ornament" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="2" width="60" height="60" stroke="#c8922a" stroke-width="1.5"/>
+      <rect x="8" y="8" width="48" height="48" stroke="#c8922a" stroke-width="0.5" opacity="0.5"/>
+      <line x1="32" y1="2" x2="32" y2="62" stroke="#c8922a" stroke-width="0.5" opacity="0.4"/>
+      <line x1="2" y1="32" x2="62" y2="32" stroke="#c8922a" stroke-width="0.5" opacity="0.4"/>
+      <circle cx="32" cy="32" r="10" stroke="#c8922a" stroke-width="1.5"/>
+      <circle cx="32" cy="32" r="3" fill="#c8922a"/>
+      <circle cx="32" cy="8" r="2" fill="#c8922a" opacity="0.6"/>
+      <circle cx="32" cy="56" r="2" fill="#c8922a" opacity="0.6"/>
+      <circle cx="8" cy="32" r="2" fill="#c8922a" opacity="0.6"/>
+      <circle cx="56" cy="32" r="2" fill="#c8922a" opacity="0.6"/>
+    </svg>
+
+    <h1 class="cover-title">三 观 测 试</h1>
+    <p class="cover-subtitle">探索你的世界观 · 人生观 · 价值观</p>
+    <div class="cover-divider"></div>
+    <p class="cover-desc">
+      通过三十道精心设计的情境题，<br>
+      我们将从六个维度立体呈现你的价值体系，<br>
+      帮助你更清晰地认识自己。
+    </p>
+
+    <div class="cover-meta">
+      <div class="cover-meta-item">
+        <span class="cover-meta-num">30</span>
+        <span class="cover-meta-label">道题目</span>
+      </div>
+      <div class="cover-meta-item">
+        <span class="cover-meta-num">6</span>
+        <span class="cover-meta-label">个维度</span>
+      </div>
+      <div class="cover-meta-item">
+        <span class="cover-meta-num">5</span>
+        <span class="cover-meta-label">分钟完成</span>
+      </div>
+    </div>
+
+    <button class="btn-start" onclick="startQuiz()">
+      <span>开 始 测 试</span>
+    </button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz">
+  <div class="container">
+    <div class="progress-bar-wrap">
+      <div class="progress-info">
+        <span class="progress-label">测试进度</span>
+        <span class="progress-count" id="prog-count">1 / 30</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="prog-fill"></div>
+      </div>
+    </div>
+    <div id="questions-container"></div>
+    <div class="nav-btns">
+      <button class="btn-nav" id="btn-prev" onclick="prevQ()">← 上一题</button>
+      <button class="btn-nav primary" id="btn-next" onclick="nextQ()">下一题 →</button>
+    </div>
+    <p class="warn-msg" id="warn-msg">⚠ 请先选择一个选项再继续</p>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result">
+  <div class="container">
+    <div class="result-header">
+      <div class="result-tag">测试结果</div>
+      <h2 class="result-title" id="res-title"></h2>
+      <p class="result-type-label" id="res-type"></p>
+    </div>
+
+    <div class="result-summary" id="res-summary"></div>
+
+    <div class="radar-wrap">
+      <p class="radar-title">六维价值体系图谱</p>
+      <canvas id="radar" width="320" height="320"></canvas>
+    </div>
+
+    <div class="dims-wrap" id="dims-wrap"></div>
+
+    <div class="share-section">
+      <p class="share-title">— 分享给朋友，看看他们的三观 —</p>
+      <button class="btn-retry" onclick="retryQuiz()">重新测试</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  // D1: 个人主义 vs 集体主义
+  { dim: 0, text: "公司团队面临一个重要项目，你有一个独创的方案，但与团队主流意见相悖。你会怎么做？", options: [
+    { text: "坚持自己的方案，并努力说服大家，哪怕花费很多时间", val: 4 },
+    { text: "清晰表达自己的方案后，尊重团队最终决定", val: 3 },
+    { text: "做出一些妥协，将自己的想法融入团队方案中", val: 2 },
+    { text: "以团队共识为准，个人方案留待下次机会", val: 1 }
+  ]},
+  { dim: 0, text: "你认为一个人最大的成功是什么？", options: [
+    { text: "实现自己独特的价值和人生理想", val: 4 },
+    { text: "在社会上获得成就，同时照顾好家人", val: 3 },
+    { text: "为所在的群体/家庭/社区做出重要贡献", val: 2 },
+    { text: "家族兴旺、后代优秀、关系和谐", val: 1 }
+  ]},
+  { dim: 0, text: "朋友向你借一笔你不太情愿借出的钱，你会怎么处理？", options: [
+    { text: "直接说明自己的顾虑，不借并解释理由", val: 4 },
+    { text: "根据具体情况判断，并坦诚说明自己的想法", val: 3 },
+    { text: "尽力帮忙，但会说明有些困难", val: 2 },
+    { text: "朋友开口了就尽量借，不让关系尴尬", val: 1 }
+  ]},
+  { dim: 0, text: "你如何看待'个人利益服从集体利益'这一原则？", options: [
+    { text: "不认同，个人利益是集体的基础，不应轻易牺牲", val: 4 },
+    { text: "有时合理，但需要具体问题具体分析", val: 3 },
+    { text: "大多数情况下是正确的，集体稳定才有个人幸福", val: 2 },
+    { text: "深度认同，集体利益高于一切", val: 1 }
+  ]},
+  { dim: 0, text: "假设你有机会移居海外，完全脱离熟悉的圈子重新开始，你会怎么看待这个选择？", options: [
+    { text: "非常吸引我，全新环境可以重塑自我", val: 4 },
+    { text: "有些吸引力，但需要权衡很多因素", val: 3 },
+    { text: "有些不舍，家人和人际网络很重要", val: 2 },
+    { text: "不考虑，根在这里，离不开熟悉的人和环境", val: 1 }
+  ]},
+
+  // D2: 理性主义 vs 感性主义
+  { dim: 1, text: "在做重要决策时，你更倾向于？", options: [
+    { text: "收集数据和信息，做理性分析后再决定", val: 4 },
+    { text: "理性分析为主，也会考虑直觉和情感", val: 3 },
+    { text: "综合考量，但最终会听从内心感受", val: 2 },
+    { text: "相信第一直觉，情感往往是最诚实的信号", val: 1 }
+  ]},
+  { dim: 1, text: "看到一部非常煽情但逻辑不严谨的电影，你更可能？", options: [
+    { text: "注意到逻辑漏洞，难以完全被情绪带动", val: 4 },
+    { text: "有些被感动，但也在脑中分析情节的合理性", val: 3 },
+    { text: "被情感打动，回后再思考细节", val: 2 },
+    { text: "完全沉浸其中，哭得一塌糊涂", val: 1 }
+  ]},
+  { dim: 1, text: "两个求职者，A能力强但性格冷淡，B能力略差但积极热情。你更倾向选谁？", options: [
+    { text: "A，能力是核心，情商可以培养", val: 4 },
+    { text: "A，但会关注他能否融入团队", val: 3 },
+    { text: "B，好的态度更重要，技能可以提升", val: 2 },
+    { text: "B，团队氛围和情感连接比能力更重要", val: 1 }
+  ]},
+  { dim: 1, text: "你如何处理生活中的负面情绪？", options: [
+    { text: "分析情绪来源，找到根本原因并解决", val: 4 },
+    { text: "先给自己时间感受，再理性分析和处理", val: 3 },
+    { text: "向信任的人倾诉，情感宣泄后再想办法", val: 2 },
+    { text: "让情绪自然流动，时间会冲淡一切", val: 1 }
+  ]},
+  { dim: 1, text: "你认为科技能否解决人类所有问题？", options: [
+    { text: "大部分问题本质上是技术和资源问题，科技会解决", val: 4 },
+    { text: "科技是重要工具，但人文和制度同样关键", val: 3 },
+    { text: "科技会带来新问题，人性和情感不可被技术替代", val: 2 },
+    { text: "人类真正的问题是心灵问题，科技无能为力", val: 1 }
+  ]},
+
+  // D3: 传统 vs 开放
+  { dim: 2, text: "你如何看待婚前同居？", options: [
+    { text: "完全正常，是双方的私人选择，无需评判", val: 4 },
+    { text: "可以理解，婚前了解彼此也有意义", val: 3 },
+    { text: "有些保留，但不会干涉他人的决定", val: 2 },
+    { text: "不认同，婚姻有其神圣性，不应草率对待", val: 1 }
+  ]},
+  { dim: 2, text: "春节期间，亲戚催婚催生，你会？", options: [
+    { text: "直接表明自己的人生选择，不需要解释", val: 4 },
+    { text: "礼貌但坚定地表达自己的想法", val: 3 },
+    { text: "敷衍过去，顾及长辈感受", val: 2 },
+    { text: "理解他们的关心，认真考虑他们的建议", val: 1 }
+  ]},
+  { dim: 2, text: "你认为传统习俗在现代生活中应该如何对待？", options: [
+    { text: "应该大胆革新，保留精华，淘汰不适合现代的部分", val: 4 },
+    { text: "保持开放态度，根据是否有价值来取舍", val: 3 },
+    { text: "尽量保留，传统承载着文化认同和集体记忆", val: 2 },
+    { text: "认真传承，传统是民族的根，不能随意丢弃", val: 1 }
+  ]},
+  { dim: 2, text: "你如何看待不婚、丁克（不要孩子）的生活选择？", options: [
+    { text: "完全支持，每个人有权选择最适合自己的生活方式", val: 4 },
+    { text: "尊重个人选择，只要当事人想清楚了", val: 3 },
+    { text: "可以理解，但个人认为家庭和孩子让生命更完整", val: 2 },
+    { text: "难以认同，繁衍和家庭是人生的重要使命", val: 1 }
+  ]},
+  { dim: 2, text: "面对一种你不熟悉的文化习俗，你的第一反应是？", options: [
+    { text: "好奇，想了解其背后的逻辑和意义", val: 4 },
+    { text: "开放接受，文化多样性让世界更有趣", val: 3 },
+    { text: "保持观察，先了解再判断", val: 2 },
+    { text: "有些谨慎，更倾向于自己熟悉的文化方式", val: 1 }
+  ]},
+
+  // D4: 物质主义 vs 精神主义
+  { dim: 3, text: "你理想中的工作状态是？", options: [
+    { text: "薪资丰厚，物质保障让我有底气做任何事", val: 1 },
+    { text: "薪资不错，同时工作能带来成就感", val: 2 },
+    { text: "有意义、能发挥才能，薪资够用就好", val: 3 },
+    { text: "完全做自己热爱的事，哪怕收入一般", val: 4 }
+  ]},
+  { dim: 3, text: "你如何看待'钱是万能的'这句话？", options: [
+    { text: "基本认同，有钱才能解决绝大多数问题", val: 1 },
+    { text: "部分认同，金钱能解决很多问题，但不是全部", val: 2 },
+    { text: "不太认同，钱能带来便利，但幸福感另有来源", val: 3 },
+    { text: "不认同，人生中最重要的东西都买不到", val: 4 }
+  ]},
+  { dim: 3, text: "周末有空，你最享受的方式是？", options: [
+    { text: "购物、消费、享受物质生活的乐趣", val: 1 },
+    { text: "美食、旅行，感受生活的丰富", val: 2 },
+    { text: "读书、思考、和有深度的人交流", val: 3 },
+    { text: "独处、冥想、创作或探索内心世界", val: 4 }
+  ]},
+  { dim: 3, text: "你更认同哪种人生观？", options: [
+    { text: "人生苦短，及时行乐，享受当下", val: 1 },
+    { text: "努力奋斗，积累财富，给家人最好的生活", val: 2 },
+    { text: "追求成长和意义，物质够用即可", val: 3 },
+    { text: "人生是一场修行，追求心灵的自由与圆满", val: 4 }
+  ]},
+  { dim: 3, text: "你买东西时更看重？", options: [
+    { text: "品牌和品质，愿意为好东西花钱", val: 1 },
+    { text: "性价比，合理消费、不浪费", val: 2 },
+    { text: "实用性，够用就好，不追求物质享受", val: 3 },
+    { text: "基本不在意物质，只买真正需要的", val: 4 }
+  ]},
+
+  // D5: 规则主义 vs 人情主义
+  { dim: 4, text: "你的好朋友违规了一件事，你知道但别人不知道。你会？", options: [
+    { text: "按规则处理，规则面前人人平等", val: 4 },
+    { text: "先私下提醒朋友，若不改正再上报", val: 3 },
+    { text: "帮朋友遮掩，但私下严厉批评他", val: 2 },
+    { text: "朋友是最重要的，默默帮他承担后果", val: 1 }
+  ]},
+  { dim: 4, text: "你认为'走后门、托关系'这种现象？", options: [
+    { text: "不认同，破坏公平竞争，应当杜绝", val: 4 },
+    { text: "理解其存在，但自己尽量不用这种方式", val: 3 },
+    { text: "有时是无奈之举，现实社会里难以避免", val: 2 },
+    { text: "正常现象，人脉资源本来就是一种竞争力", val: 1 }
+  ]},
+  { dim: 4, text: "你更倾向哪种工作环境？", options: [
+    { text: "规则清晰、按流程办事、职责分明", val: 4 },
+    { text: "有明确规则，也有弹性空间处理特殊情况", val: 3 },
+    { text: "人际关系好，大家互相帮助，氛围融洽", val: 2 },
+    { text: "人情味浓，像一家人，重情义胜过制度", val: 1 }
+  ]},
+  { dim: 4, text: "路上看到有人违规（如闯红灯），你会？", options: [
+    { text: "直接提醒或指出，规则就该被遵守", val: 4 },
+    { text: "视情况而定，有时会提醒", val: 3 },
+    { text: "心里不认同但一般不会说出来", val: 2 },
+    { text: "无所谓，这很正常，不值得大惊小怪", val: 1 }
+  ]},
+  { dim: 4, text: "你如何看待'法不容情'与'法外开恩'？", options: [
+    { text: "坚持'法不容情'，法律公平性不能被情感左右", val: 4 },
+    { text: "倾向法律为主，但特殊情况可有弹性空间", val: 3 },
+    { text: "两者都需要，人性需要被看见", val: 2 },
+    { text: "更认同'法外开恩'，情理有时比法律更有力量", val: 1 }
+  ]},
+
+  // D6: 悲观主义 vs 乐观主义
+  { dim: 5, text: "你对未来总体持什么态度？", options: [
+    { text: "乐观，相信未来会越来越好", val: 4 },
+    { text: "谨慎乐观，有信心但也做好准备应对变化", val: 3 },
+    { text: "不确定，充满变数，需要随时调整", val: 2 },
+    { text: "有些担忧，感觉世界正朝着复杂的方向发展", val: 1 }
+  ]},
+  { dim: 5, text: "遇到挫折时，你通常怎么想？", options: [
+    { text: "'这是成长的机会，会让我更强大'", val: 4 },
+    { text: "'先难过一下，但相信自己能走出来'", val: 3 },
+    { text: "'也许我哪里出了问题，需要认真反思'", val: 2 },
+    { text: "'为什么总是我遇到这种事，世界太难了'", val: 1 }
+  ]},
+  { dim: 5, text: "你认为人性总体是？", options: [
+    { text: "善良的，大多数人都有向好的本质", val: 4 },
+    { text: "善恶并存，环境决定人的行为", val: 3 },
+    { text: "复杂的，不能轻易相信他人", val: 2 },
+    { text: "自私的，人终究以自我利益为先", val: 1 }
+  ]},
+  { dim: 5, text: "你觉得生命的意义？", options: [
+    { text: "充满意义，每个人都有独特的使命", val: 4 },
+    { text: "意义由自己创造，积极过好每一天", val: 3 },
+    { text: "意义是模糊的，但还是值得认真活着", val: 2 },
+    { text: "生命本质是虚无的，意义是人类自我安慰", val: 1 }
+  ]},
+  { dim: 5, text: "当你读到'世界正在变得更好'的报道，你会？", options: [
+    { text: "感到振奋，数据和事实支持我的乐观", val: 4 },
+    { text: "部分认同，确实有些方面在进步", val: 3 },
+    { text: "保持怀疑，媒体可能选择性报道", val: 2 },
+    { text: "不太相信，身边的问题告诉我实际并非如此", val: 1 }
+  ]}
+];
+
+const DIMS = [
+  {
+    name: "个体自主性",
+    poles: ["集体本位", "个人本位"],
+    descriptions: [
+      { range: [1,2], text: "你重视归属感与集体和谐，倾向于将家庭、团队或社会利益置于自我之上。你的力量来自与他人的紧密连接，是优秀的团队协作者和家庭纽带。" },
+      { range: [3,4], text: "你具有中等程度的自主意识，能在个人立场与集体需要之间灵活切换，通常以理性权衡来找到平衡点。" },
+      { range: [5,6], text: "你高度重视个人自主与独立判断，敢于表达不同意见，相信个体的尊严和选择权。你是有主见的独立思考者。" }
+    ]
+  },
+  {
+    name: "思维方式",
+    poles: ["感性直觉", "理性分析"],
+    descriptions: [
+      { range: [1,2], text: "你以感性和直觉为核心，情感是你认识世界的主要方式。你富有同理心，善于感受他人情绪，在艺术和人际关系上有独特天赋。" },
+      { range: [3,4], text: "你在理性与感性之间保持动态平衡，能够灵活切换分析模式与情感模式，是兼具逻辑与温度的思考者。" },
+      { range: [5,6], text: "你倾向于用数据和逻辑来理解世界，善于系统性思考和批判性分析。面对复杂问题时，你的理性优势会让你保持清醒。" }
+    ]
+  },
+  {
+    name: "文化开放度",
+    poles: ["传统守护", "开放革新"],
+    descriptions: [
+      { range: [1,2], text: "你深深植根于传统与文化认同，重视传承和稳定。你对人生中的仪式感、家族纽带和历史根脉有深切的认同感。" },
+      { range: [3,4], text: "你对传统与现代保持均衡的态度，能欣赏传统的智慧，也接纳时代变化带来的新可能。" },
+      { range: [5,6], text: "你思想开放，乐于拥抱变化和多元文化。你相信每一代人都有权重新定义生活方式，对新事物充满好奇心。" }
+    ]
+  },
+  {
+    name: "人生取向",
+    poles: ["物质现实", "精神理想"],
+    descriptions: [
+      { range: [1,2], text: "你务实而接地气，清楚地知道物质基础是生活质量的保障。你享受生活的乐趣，懂得用好资源让自己和家人生活得更好。" },
+      { range: [3,4], text: "你在物质与精神之间寻找到了平衡点，既不忽视现实需求，也追求内在的充实与意义感。" },
+      { range: [5,6], text: "你高度追求精神层面的充实与意义，物质对你来说是工具而非目标。你在思想、艺术、信仰或自我成长中找到最深的满足感。" }
+    ]
+  },
+  {
+    name: "规则取向",
+    poles: ["人情关系", "制度规则"],
+    descriptions: [
+      { range: [1,2], text: "你看重人情与关系，认为人与人之间的情感连接胜过冷硬的规则。你善于在复杂的人际网络中周旋，是出色的关系维护者。" },
+      { range: [3,4], text: "你在制度和人情之间保持弹性，尊重规则的基础上，也理解现实的复杂性，是具有实践智慧的协调者。" },
+      { range: [5,6], text: "你坚信规则与制度是公平社会的基石，对规则的遵守和维护有强烈责任感。你重视公平正义，是原则驱动的行动者。" }
+    ]
+  },
+  {
+    name: "生命态度",
+    poles: ["忧患意识", "乐观进取"],
+    descriptions: [
+      { range: [1,2], text: "你对世界持审慎态度，有强烈的忧患意识。这种清醒让你不轻易被幻觉蒙蔽，善于预见风险并提前做好准备。" },
+      { range: [3,4], text: "你对生活保持现实的乐观，不盲目乐观，也不陷入悲观。你能在不确定中保持稳定，是情绪成熟的表现。" },
+      { range: [5,6], text: "你对人生和未来充满热情与信心，相信人性向善，相信世界可以变得更好。你的乐观是他人的能量来源。" }
+    ]
+  }
+];
+
+const PROFILES = [
+  {
+    type: "理想主义的独行者",
+    subtitle: "自由灵魂 · 内省求真",
+    summary: "你是一个高度自主、精神取向强、思维开放的人。你相信个体的价值和自由意志，追求内心的真实与意义，不愿被世俗的标准定义。你的世界观充满深度，对生命和社会有独特的洞察。"
+  },
+  {
+    type: "务实的协调者",
+    subtitle: "现实智慧 · 灵活平衡",
+    summary: "你是一个善于平衡各方面关系的务实者。你既懂规则又重人情，既尊重传统也接受变化。你的三观建立在丰富的生活经验上，是能在复杂环境中游刃有余的实践智慧。"
+  },
+  {
+    type: "有温度的守护者",
+    subtitle: "情感驱动 · 重情厚义",
+    summary: "你是一个情感丰富、重视关系与归属感的人。家人、朋友和集体是你的精神支柱，你用心守护每一段重要的关系。你的三观根植于人情与传统，有着深厚的温度和稳定感。"
+  },
+  {
+    type: "理性的建构者",
+    subtitle: "系统思维 · 追求公正",
+    summary: "你拥有强大的理性思维和对公平正义的追求。你相信制度、逻辑和数据，倾向于用系统性的眼光看世界。你的三观清晰而有原则，是推动社会进步的重要力量。"
+  },
+  {
+    type: "根植传统的智者",
+    subtitle: "文化传承 · 深耕本心",
+    summary: "你深深扎根于文化与传统之中，有着强烈的归属感和历史意识。你相信时间沉淀下来的智慧，重视家族、集体和仪式感。在快速变化的世界里，你是稳定的锚点。"
+  },
+  {
+    type: "开拓型的乐观者",
+    subtitle: "前瞻视野 · 充满能量",
+    summary: "你对未来充满热情，乐于探索新可能。你的价值体系开放、进取，善于发现机遇，用乐观的心态面对挑战。你既有个人目标，也有对世界的关怀，是充满生命力的探索者。"
+  }
+];
+
+let answers = new Array(30).fill(null);
+let currentQ = 0;
+
+function startQuiz() {
+  document.getElementById('cover').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  renderQuestions();
+  showQ(0);
+}
+
+function renderQuestions() {
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  questions.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = `q-${i}`;
+    card.innerHTML = `
+      <div class="q-number">第 ${String(i+1).padStart(2,'0')} 题 / 30</div>
+      <div class="q-text">${q.text}</div>
+      <div class="options">
+        ${q.options.map((o,j) => `
+          <div class="option ${answers[i] === j ? 'selected' : ''}" onclick="selectOption(${i}, ${j})">
+            <div class="option-letter">${letters[j]}</div>
+            <div class="option-text">${o.text}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function showQ(idx) {
+  document.querySelectorAll('.q-card').forEach(c => c.classList.remove('active'));
+  const card = document.getElementById(`q-${idx}`);
+  if (card) card.classList.add('active');
+
+  currentQ = idx;
+  const fill = (idx + 1) / 30 * 100;
+  document.getElementById('prog-fill').style.width = fill + '%';
+  document.getElementById('prog-count').textContent = `${idx + 1} / 30`;
+  document.getElementById('btn-prev').disabled = idx === 0;
+  document.getElementById('warn-msg').style.display = 'none';
+
+  const isLast = idx === 29;
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.textContent = isLast ? '查看结果 ✦' : '下一题 →';
+  nextBtn.disabled = false;
+}
+
+function selectOption(qIdx, optIdx) {
+  answers[qIdx] = optIdx;
+  const card = document.getElementById(`q-${qIdx}`);
+  card.querySelectorAll('.option').forEach((o, i) => {
+    o.classList.toggle('selected', i === optIdx);
+  });
+  document.getElementById('warn-msg').style.display = 'none';
+}
+
+function nextQ() {
+  if (answers[currentQ] === null) {
+    document.getElementById('warn-msg').style.display = 'block';
+    return;
+  }
+  if (currentQ < 29) {
+    showQ(currentQ + 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    showResult();
+  }
+}
+
+function prevQ() {
+  if (currentQ > 0) {
+    showQ(currentQ - 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function showResult() {
+  // Compute dimension scores
+  const dimScores = [0,0,0,0,0,0];
+  const dimCounts = [0,0,0,0,0,0];
+  questions.forEach((q, i) => {
+    if (answers[i] !== null) {
+      const v = q.options[answers[i]].val;
+      dimScores[q.dim] += v;
+      dimCounts[q.dim]++;
+    }
+  });
+
+  // Normalize to 0-6 scale
+  const normalized = dimScores.map((s, d) => {
+    const max = dimCounts[d] * 4;
+    const min = dimCounts[d] * 1;
+    return Math.round(((s - min) / (max - min)) * 5 + 1);
+  });
+
+  // Determine profile based on dominant patterns
+  const avgScore = normalized.reduce((a,b) => a+b, 0) / 6;
+  const highDims = normalized.map((v,i) => ({v,i})).sort((a,b) => b.v - a.v);
+  let profileIdx = 0;
+  const top = highDims[0].i;
+  if (normalized[0] >= 4 && normalized[3] >= 4) profileIdx = 0; // 理想主义独行者
+  else if (avgScore >= 3 && avgScore <= 4.5) profileIdx = 1; // 务实协调者
+  else if (normalized[0] <= 3 && normalized[5] >= 4) profileIdx = 2; // 守护者
+  else if (normalized[1] >= 4 && normalized[4] >= 4) profileIdx = 3; // 理性建构者
+  else if (normalized[2] <= 3 && normalized[0] <= 3) profileIdx = 4; // 根植传统
+  else profileIdx = 5; // 乐观开拓
+
+  const profile = PROFILES[profileIdx];
+
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('result').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  document.getElementById('res-title').textContent = profile.type;
+  document.getElementById('res-type').textContent = profile.subtitle;
+  document.getElementById('res-summary').textContent = profile.summary;
+
+  // Build dimension bars
+  const dimsWrap = document.getElementById('dims-wrap');
+  dimsWrap.innerHTML = '';
+  DIMS.forEach((dim, i) => {
+    const score = normalized[i];
+    const pct = ((score - 1) / 5) * 100;
+    let descText = dim.descriptions[2].text;
+    if (score <= 2) descText = dim.descriptions[0].text;
+    else if (score <= 4) descText = dim.descriptions[1].text;
+
+    const row = document.createElement('div');
+    row.className = 'dim-row';
+    row.innerHTML = `
+      <div class="dim-header">
+        <span class="dim-name">${dim.name}</span>
+        <span class="dim-score-label">${score} / 6</span>
+      </div>
+      <div class="dim-poles">
+        <span>${dim.poles[0]}</span>
+        <span>${dim.poles[1]}</span>
+      </div>
+      <div class="dim-track">
+        <div class="dim-fill" data-pct="${pct}"></div>
+      </div>
+      <p class="dim-desc">${descText}</p>
+    `;
+    dimsWrap.appendChild(row);
+  });
+
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.dim-fill').forEach(el => {
+      el.style.width = el.dataset.pct + '%';
+    });
+  }, 300);
+
+  // Draw radar chart
+  setTimeout(() => drawRadar(normalized), 400);
+}
+
+function drawRadar(scores) {
+  const canvas = document.getElementById('radar');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W/2, cy = H/2;
+  const R = W * 0.36;
+  const n = 6;
+  const labels = DIMS.map(d => d.name);
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid circles
+  for (let r = 1; r <= 5; r++) {
+    const radius = (r/5) * R;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const angle = (i * 2 * Math.PI / n) - Math.PI/2;
+      const x = cx + radius * Math.cos(angle);
+      const y = cy + radius * Math.sin(angle);
+      i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = r === 5 ? 'rgba(200,146,42,0.3)' : 'rgba(200,146,42,0.12)';
+    ctx.lineWidth = r === 5 ? 1.5 : 0.8;
+    ctx.stroke();
+  }
+
+  // Spokes
+  for (let i = 0; i < n; i++) {
+    const angle = (i * 2 * Math.PI / n) - Math.PI/2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + R * Math.cos(angle), cy + R * Math.sin(angle));
+    ctx.strokeStyle = 'rgba(200,146,42,0.2)';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+  }
+
+  // Data polygon
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const angle = (i * 2 * Math.PI / n) - Math.PI/2;
+    const r = ((scores[i]-1)/5) * R;
+    const x = cx + r * Math.cos(angle);
+    const y = cy + r * Math.sin(angle);
+    i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(200,146,42,0.18)';
+  ctx.fill();
+  ctx.strokeStyle = '#c8922a';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Data points
+  for (let i = 0; i < n; i++) {
+    const angle = (i * 2 * Math.PI / n) - Math.PI/2;
+    const r = ((scores[i]-1)/5) * R;
+    const x = cx + r * Math.cos(angle);
+    const y = cy + r * Math.sin(angle);
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, 2*Math.PI);
+    ctx.fillStyle = '#c8922a';
+    ctx.fill();
+  }
+
+  // Labels
+  ctx.fillStyle = '#1a1208';
+  ctx.font = 'bold 11px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i < n; i++) {
+    const angle = (i * 2 * Math.PI / n) - Math.PI/2;
+    const lr = R + 28;
+    const x = cx + lr * Math.cos(angle);
+    const y = cy + lr * Math.sin(angle);
+    ctx.fillText(labels[i], x, y);
+  }
+}
+
+function retryQuiz() {
+  answers = new Array(30).fill(null);
+  currentQ = 0;
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('cover').style.display = 'flex';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
